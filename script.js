@@ -175,7 +175,7 @@
         const pinPopupClose = document.getElementById('pin-popup-close');
 
         // DEFAULT PIN: Silakan ubah angka ini jika ingin PIN lain
-        const SECRET_PIN = "0304";
+        const SECRET_PIN = "0514";
 
         let pinAttempt = 0;
         let popupTimeout = null;
@@ -186,7 +186,7 @@
                 // Percobaan pertama: tampilkan foto kucing
                 showCat: true,
                 emoji: '',
-                message: 'Masa tanggal jadian kita lupa?',
+                message: 'Masa tanggal ultah aku lupa?',
                 buttonText: 'Iya iya maaf 😭'
             },
             {
@@ -372,7 +372,7 @@
 // 1. FUNGSI FOTO MEMBESAR (LIGHTBOX) & PEMUTAR MUSIK
 // ==========================================
 document.addEventListener("DOMContentLoaded", function () {
-    const daftarFoto = document.querySelectorAll('.gallery-scroll img, .polaroid, .planet-card');
+    const daftarFoto = document.querySelectorAll('.gallery-scroll img, .polaroid');
     const modal = document.getElementById('image-modal');
     const modalImg = document.getElementById('modal-img');
     const modalIframe = document.getElementById('modal-iframe'); // Panggil elemen iframe
@@ -388,45 +388,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 modalIframe.style.display = 'none'; // Sembunyikan musik sebagai default
                 modalIframe.src = ""; // Kosongkan lagu sebelumnya
 
-                // A. JIKA YANG DIKLIK ADALAH KARTU LAGU/VIDEO (Punya data-embed)
-                if (this.classList.contains('planet-card') && this.hasAttribute('data-embed')) {
-                    modalImg.style.display = 'none'; // Sembunyikan foto
-                    modalIframe.style.display = 'block'; // Tampilkan alat musik/video
-
-                    const embedUrl = this.getAttribute('data-embed');
-                    modalIframe.src = embedUrl; // Masukkan link
-
-                    // Hapus class lama
-                    modalIframe.classList.remove('iframe-spotify', 'iframe-youtube', 'iframe-facebook');
-
-                    // Deteksi platform untuk penyesuaian rasio (16:9 untuk YouTube, Kotak untuk Spotify, 9:16 untuk Facebook)
-                    if (embedUrl.includes('youtube.com') || embedUrl.includes('youtu.be')) {
-                        modalIframe.classList.add('iframe-youtube');
-                    } else if (embedUrl.includes('spotify.com')) {
-                        modalIframe.classList.add('iframe-spotify');
-                    } else if (embedUrl.includes('facebook.com')) {
-                        modalIframe.classList.add('iframe-facebook');
-                    }
-
-                    const customCaption = this.getAttribute('data-caption');
-                    const teksCaption = customCaption ? customCaption : this.querySelector('.planet-caption').innerText;
-                    if (modalCaption) modalCaption.innerText = teksCaption;
-                }
-                // B. JIKA YANG DIKLIK ADALAH KARTU 3D BIASA (Bukan Lagu)
-                else if (this.classList.contains('planet-card')) {
-                    modalImg.src = this.querySelector('img').src;
-                    modalImg.style.aspectRatio = "3 / 4";
-
-                    const customCaption = this.getAttribute('data-caption');
-                    const teksCaption = customCaption ? customCaption : this.querySelector('.planet-caption').innerText;
-                    if (modalCaption) modalCaption.innerText = teksCaption;
-                }
-                // C. JIKA YANG DIKLIK ADALAH POLAROID
-                else if (this.classList.contains('polaroid')) {
+                // A. JIKA YANG DIKLIK ADALAH POLAROID
+                if (this.classList.contains('polaroid')) {
                     modalImg.src = this.querySelector('img').src;
                     modalImg.style.aspectRatio = "1 / 1";
                 }
-                // D. JIKA YANG DIKLIK ADALAH GALERI CINTA
+                // B. JIKA YANG DIKLIK ADALAH GALERI CINTA
                 else {
                     modalImg.src = this.src;
                     modalImg.style.aspectRatio = "9 / 16";
@@ -434,6 +401,82 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 modal.classList.add('show-modal');
             });
+        });
+    }
+
+    // ==========================================
+    // TUMPUKAN FOTO - SWIPE / TAP LOGIC
+    // ==========================================
+    const cardStack = document.getElementById('card-stack');
+    if (cardStack) {
+        const cards = cardStack.querySelectorAll('.stack-card');
+        const totalCards = cards.length;
+        const rotations = [-2, 1.5, -1, 0.5]; // Rotasi acak tiap layer
+
+        function updateStack() {
+            const currentCards = cardStack.querySelectorAll('.stack-card:not(.swipe-out)');
+            currentCards.forEach((card, i) => {
+                const reverseIndex = currentCards.length - 1 - i;
+                card.style.zIndex = reverseIndex + 1;
+                card.style.transform = `translateY(${i * 4}px) rotate(${rotations[i % rotations.length]}deg) scale(${1 - i * 0.03})`;
+                card.style.opacity = i < 3 ? 1 : 0.5;
+            });
+        }
+
+        updateStack();
+
+        // Swipe & Tap handler
+        let startX = 0;
+        let isDragging = false;
+        let isAnimating = false;
+
+        function getTopCard() {
+            return cardStack.querySelector('.stack-card:not(.swipe-out)');
+        }
+
+        function sendToBack() {
+            if (isAnimating) return;
+            isAnimating = true;
+            const topCard = getTopCard();
+            if (!topCard) return;
+
+            topCard.classList.add('swipe-out');
+
+            setTimeout(() => {
+                topCard.classList.remove('swipe-out');
+                topCard.style.transform = '';
+                topCard.style.opacity = '0';
+                cardStack.appendChild(topCard);
+
+                // Fade in setelah pindah
+                requestAnimationFrame(() => {
+                    updateStack();
+                    setTimeout(() => {
+                        isAnimating = false;
+                    }, 100);
+                });
+            }, 400);
+        }
+
+        cardStack.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            isDragging = true;
+        }, { passive: true });
+
+        cardStack.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            const endX = e.changedTouches[0].clientX;
+            const diff = endX - startX;
+
+            if (Math.abs(diff) > 40) {
+                sendToBack();
+            }
+        });
+
+        // Tap juga bisa
+        cardStack.addEventListener('click', (e) => {
+            sendToBack();
         });
     }
 
@@ -1167,7 +1210,7 @@ function tampilkanTahap3() {
 
         setTimeout(() => {
             if (msg) {
-                msg.textContent = 'Semoga apa yang kamu doakan dan inginkan segera terlaksana yaa, Aamiin 🤍';
+                msg.textContent = 'Semoga apa yang kita doakan dan inginkan segera terlaksana yaa, Aamiin 🤍';
                 msg.className = 'candle-message show-msg final-msg';
             }
         }, 600);
