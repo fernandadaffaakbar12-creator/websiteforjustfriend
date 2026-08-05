@@ -1,9 +1,9 @@
 // ==========================================
-// 0. ANIMASI LOADING "I LOVE YOU" MEMBENTUK HATI
+// 0. ANIMASI LOADING BINTANG MEMBENTUK HATI (LUAR ANGKASA)
 // ==========================================
 (function () {
-    const PARTICLE_COUNT = 80;
-    const LOVE_TEXTS = ['I love you', 'i love u', 'love', 'ily', '♡', 'luv u', 'sayang', 'cinta'];
+    const STAR_COUNT = 120;
+    const STAR_CHARS = ['★', '✦', '✧', '⭑', '·', '✶', '✴', '✹'];
 
     // Parametric heart shape formula
     function heartX(t) {
@@ -11,6 +11,48 @@
     }
     function heartY(t) {
         return -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    }
+
+    // Create ambient background stars for outer space feel
+    function createSpaceBackground(container) {
+        const bgStarsCount = 200;
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < bgStarsCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('space-bg-star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            const size = 0.5 + Math.random() * 2.5;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.animationDelay = (Math.random() * 5) + 's';
+            star.style.animationDuration = (2 + Math.random() * 4) + 's';
+            // Random warm/cool tints
+            const colors = ['#ffffff', '#ffe4c4', '#c8d8ff', '#ffd1dc', '#e0c3fc', '#d4f0ff'];
+            star.style.background = colors[Math.floor(Math.random() * colors.length)];
+            fragment.appendChild(star);
+        }
+        container.appendChild(fragment);
+
+        // Add a few nebula clouds
+        for (let i = 0; i < 4; i++) {
+            const nebula = document.createElement('div');
+            nebula.classList.add('space-nebula');
+            nebula.style.left = (10 + Math.random() * 80) + '%';
+            nebula.style.top = (10 + Math.random() * 80) + '%';
+            const nebulaSize = 150 + Math.random() * 250;
+            nebula.style.width = nebulaSize + 'px';
+            nebula.style.height = nebulaSize + 'px';
+            const nebulaColors = [
+                'radial-gradient(circle, rgba(100, 50, 180, 0.15) 0%, transparent 70%)',
+                'radial-gradient(circle, rgba(50, 100, 200, 0.1) 0%, transparent 70%)',
+                'radial-gradient(circle, rgba(180, 50, 100, 0.1) 0%, transparent 70%)',
+                'radial-gradient(circle, rgba(50, 150, 180, 0.08) 0%, transparent 70%)'
+            ];
+            nebula.style.background = nebulaColors[Math.floor(Math.random() * nebulaColors.length)];
+            nebula.style.animationDelay = (Math.random() * 8) + 's';
+            container.appendChild(nebula);
+        }
     }
 
     function mulaiAnimasiLoading() {
@@ -25,55 +67,64 @@
         const centerY = vh / 2;
         const scale = Math.min(vw, vh) * 0.018;
 
-        const particles = [];
+        // Create space background
+        createSpaceBackground(container);
 
-        // Generate heart shape target positions (relative to center)
+        const stars = [];
+
+        // Generate heart shape target positions (outline + filled)
         const heartPoints = [];
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-            const t = (i / PARTICLE_COUNT) * Math.PI * 2;
+        // Outline points
+        for (let i = 0; i < 60; i++) {
+            const t = (i / 60) * Math.PI * 2;
             heartPoints.push({
                 x: heartX(t) * scale,
                 y: heartY(t) * scale - 20
             });
         }
+        // Inner filled points (smaller scales)
+        const innerScales = [0.7, 0.45, 0.2];
+        innerScales.forEach(function (s) {
+            const innerCount = Math.floor(20 * s);
+            for (let i = 0; i < innerCount; i++) {
+                const t = (i / innerCount) * Math.PI * 2;
+                heartPoints.push({
+                    x: heartX(t) * scale * s,
+                    y: heartY(t) * scale * s - 20
+                });
+            }
+        });
 
-        // Build all particles in a document fragment (single DOM insert)
+        // Build star elements
         const fragment = document.createDocumentFragment();
+        const totalStars = Math.min(STAR_COUNT, heartPoints.length);
 
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
+        for (let i = 0; i < totalStars; i++) {
             const el = document.createElement('span');
-            el.classList.add('love-particle');
-            el.textContent = LOVE_TEXTS[Math.floor(Math.random() * LOVE_TEXTS.length)];
+            el.classList.add('love-particle', 'star-particle');
+            el.textContent = STAR_CHARS[Math.floor(Math.random() * STAR_CHARS.length)];
 
-            const fontSize = 8 + Math.random() * 6;
+            const fontSize = 6 + Math.random() * 12;
             el.style.fontSize = fontSize + 'px';
 
-            // All particles start at center, use transform for positioning
+            // Position at heart target directly
             el.style.left = centerX + 'px';
             el.style.top = centerY + 'px';
 
-            // Scatter offset from center (bottom area)
-            const scatterX = -centerX + Math.random() * vw;
-            const scatterY = vh * 0.1 + Math.random() * vh * 0.4;
-            const rotation = -30 + Math.random() * 60;
-
-            // Random color
+            // Random star color (warm/cool tints)
             const colors = [
-                'rgba(255, 182, 193, 0.9)',
-                'rgba(255, 150, 180, 0.85)',
-                'rgba(255, 200, 220, 0.8)',
-                'rgba(220, 160, 255, 0.7)',
-                'rgba(255, 255, 255, 0.6)',
-                'rgba(255, 130, 170, 0.9)'
+                'rgba(255, 255, 255, 0.95)',
+                'rgba(255, 220, 180, 0.9)',
+                'rgba(200, 220, 255, 0.9)',
+                'rgba(255, 200, 220, 0.85)',
+                'rgba(220, 200, 255, 0.85)',
+                'rgba(255, 240, 200, 0.9)'
             ];
             el.style.color = colors[Math.floor(Math.random() * colors.length)];
 
             fragment.appendChild(el);
-            particles.push({
+            stars.push({
                 el: el,
-                scatterX: scatterX,
-                scatterY: scatterY,
-                rotation: rotation,
                 heartX: heartPoints[i].x,
                 heartY: heartPoints[i].y
             });
@@ -81,82 +132,59 @@
 
         container.appendChild(fragment);
 
-        // Phase 1: Show scattered particles with staggered fade-in
-        requestAnimationFrame(() => {
-            particles.forEach((p, i) => {
-                setTimeout(() => {
-                    p.el.style.transform = 'translate(' + p.scatterX + 'px, ' + p.scatterY + 'px) rotate(' + p.rotation + 'deg)';
-                    p.el.classList.add('scattered');
-                }, 50 + i * 12);
-            });
+        // Animation: Stars appear one by one at their heart position
+        const delayPerStar = 60; // ms between each star
+        const totalAnimDuration = totalStars * delayPerStar;
+
+        stars.forEach(function (s, i) {
+            setTimeout(function () {
+                s.el.style.transform = 'translate(' + s.heartX + 'px, ' + s.heartY + 'px) scale(1)';
+                s.el.classList.add('star-visible');
+            }, 500 + i * delayPerStar);
         });
 
-        // Phase 2: Float particles upward slightly (1.5s)
-        setTimeout(() => {
-            particles.forEach(p => {
-                const driftX = p.scatterX + (-40 + Math.random() * 80);
-                const driftY = p.scatterY - (20 + Math.random() * 60);
-                p.el.style.transform = 'translate(' + driftX + 'px, ' + driftY + 'px) rotate(' + (p.rotation * 0.5) + 'deg)';
-            });
-        }, 1500);
-
-        // Phase 3: Form the heart shape (3s)
-        setTimeout(() => {
-            particles.forEach((p, i) => {
-                const staggerDelay = (i / PARTICLE_COUNT) * 1000;
-                p.el.style.transitionDuration = '2.5s';
-                p.el.style.transitionDelay = staggerDelay + 'ms';
-
-                setTimeout(() => {
-                    p.el.style.transform = 'translate(' + p.heartX + 'px, ' + p.heartY + 'px) rotate(0deg) scale(1)';
-                    p.el.classList.remove('scattered');
-                    p.el.classList.add('formed');
-                }, 30);
-            });
-        }, 3000);
-
-        // Phase 4: Add glow pulse & sparkles after heart is formed (6.5s)
-        setTimeout(() => {
-            particles.forEach((p, i) => {
-                p.el.classList.add('glow-pulse');
+        // After all stars have appeared, add glow pulse + sparkles
+        setTimeout(function () {
+            stars.forEach(function (s) {
+                s.el.classList.add('glow-pulse');
             });
 
             buatSparkles(container, heartPoints, centerX, centerY);
             if (tapText) tapText.classList.add('show');
-        }, 6500);
+        }, 500 + totalAnimDuration + 800);
 
-        // Click/tap to dismiss with planet transition
+        // Click/tap to dismiss
         let bisaDismiss = false;
-        setTimeout(() => { bisaDismiss = true; }, 6000);
+        setTimeout(function () { bisaDismiss = true; }, 500 + totalAnimDuration + 500);
         loadingScreen.addEventListener('click', function () {
             if (!bisaDismiss) return;
             bisaDismiss = false;
 
             if (tapText) tapText.classList.remove('show');
 
-            // Phase A: SUCK particles into the center
-            particles.forEach((p) => {
-                p.el.style.transitionDuration = '0.8s';
-                p.el.style.transitionDelay = (Math.random() * 150) + 'ms';
-                p.el.style.transitionTimingFunction = 'cubic-bezier(0.5, 0, 1, 0.5)';
-                p.el.style.transform = 'translate(0px, 0px) scale(0) rotate(180deg)';
-                p.el.style.opacity = '0';
+            // Phase A: Stars twinkle out and fade
+            stars.forEach(function (s) {
+                s.el.style.transitionDuration = '0.8s';
+                s.el.style.transitionDelay = (Math.random() * 300) + 'ms';
+                s.el.style.transitionTimingFunction = 'cubic-bezier(0.5, 0, 1, 0.5)';
+                s.el.style.transform = 'translate(0px, 0px) scale(0) rotate(180deg)';
+                s.el.style.opacity = '0';
             });
 
             // Phase B: Fade out screen
-            setTimeout(() => {
+            setTimeout(function () {
                 loadingScreen.style.transition = 'opacity 1s ease';
                 loadingScreen.style.opacity = '0';
             }, 800);
 
             // Phase C: Show PIN screen instead of landing page
-            setTimeout(() => {
+            setTimeout(function () {
                 loadingScreen.style.display = 'none';
                 const pinScreen = document.getElementById('pin-screen');
                 if (pinScreen) {
                     pinScreen.style.display = 'flex';
                     // Delay sedikit agar transisi CSS jalan
-                    setTimeout(() => {
+                    setTimeout(function () {
                         pinScreen.classList.add('active');
                     }, 50);
                 }
@@ -175,7 +203,7 @@
         const pinPopupClose = document.getElementById('pin-popup-close');
 
         // DEFAULT PIN: Silakan ubah angka ini jika ingin PIN lain
-        const SECRET_PIN = "0514";
+        const SECRET_PIN = "1705";
 
         let pinAttempt = 0;
         let popupTimeout = null;
@@ -287,7 +315,7 @@
                         if (pinInput.value === SECRET_PIN) {
                             // PIN BENAR
                             showPinPopup({
-                                message: 'Valid!\nLanjut ya sayang~',
+                                message: 'Valid!\nLanjut ya cantik~',
                                 buttonText: 'Lanjut 💕'
                             }, true);
 
@@ -405,79 +433,195 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==========================================
-    // TUMPUKAN FOTO - SWIPE / TAP LOGIC
+    // BUKU QUOTES - PAGE FLIP & HANDWRITING LOGIC
     // ==========================================
-    const cardStack = document.getElementById('card-stack');
-    if (cardStack) {
-        const cards = cardStack.querySelectorAll('.stack-card');
-        const totalCards = cards.length;
-        const rotations = [-2, 1.5, -1, 0.5]; // Rotasi acak tiap layer
+    const quoteBook = document.getElementById('quote-book');
+    if (quoteBook) {
+        const pages = quoteBook.querySelectorAll('.quote-page');
+        const dots = document.querySelectorAll('#quote-page-indicator .page-dot');
+        let currentPage = 0;
+        let isFlipping = false;
 
-        function updateStack() {
-            const currentCards = cardStack.querySelectorAll('.stack-card:not(.swipe-out)');
-            currentCards.forEach((card, i) => {
-                const reverseIndex = currentCards.length - 1 - i;
-                card.style.zIndex = reverseIndex + 1;
-                card.style.transform = `translateY(${i * 4}px) rotate(${rotations[i % rotations.length]}deg) scale(${1 - i * 0.03})`;
-                card.style.opacity = i < 3 ? 1 : 0.5;
-            });
-        }
+        // Initialize: wrap words for handwriting animation
+        pages.forEach(page => {
+            const quoteEl = page.querySelector('.quote-handwriting');
+            if (quoteEl) {
+                const text = quoteEl.textContent.trim();
+                const words = text.split(/\s+/);
+                quoteEl.innerHTML = words.map(w => '<span class="hw-word">' + w + '</span>').join(' ');
 
-        updateStack();
-
-        // Swipe & Tap handler
-        let startX = 0;
-        let isDragging = false;
-        let isAnimating = false;
-
-        function getTopCard() {
-            return cardStack.querySelector('.stack-card:not(.swipe-out)');
-        }
-
-        function sendToBack() {
-            if (isAnimating) return;
-            isAnimating = true;
-            const topCard = getTopCard();
-            if (!topCard) return;
-
-            topCard.classList.add('swipe-out');
-
-            setTimeout(() => {
-                topCard.classList.remove('swipe-out');
-                topCard.style.transform = '';
-                topCard.style.opacity = '0';
-                cardStack.appendChild(topCard);
-
-                // Fade in setelah pindah
-                requestAnimationFrame(() => {
-                    updateStack();
-                    setTimeout(() => {
-                        isAnimating = false;
-                    }, 100);
-                });
-            }, 400);
-        }
-
-        cardStack.addEventListener('touchstart', (e) => {
-            startX = e.touches[0].clientX;
-            isDragging = true;
-        }, { passive: true });
-
-        cardStack.addEventListener('touchend', (e) => {
-            if (!isDragging) return;
-            isDragging = false;
-            const endX = e.changedTouches[0].clientX;
-            const diff = endX - startX;
-
-            if (Math.abs(diff) > 40) {
-                sendToBack();
+                // Add pen cursor element
+                const pen = document.createElement('span');
+                pen.classList.add('pen-cursor');
+                pen.textContent = '✍️';
+                quoteEl.appendChild(pen);
             }
         });
 
-        // Tap juga bisa
-        cardStack.addEventListener('click', (e) => {
-            sendToBack();
+        // Handwriting animation: reveal words one by one with pen cursor
+        function animateHandwriting(page) {
+            const words = page.querySelectorAll('.hw-word');
+            const pen = page.querySelector('.pen-cursor');
+            const author = page.querySelector('.quote-author');
+
+            // Reset everything
+            words.forEach(w => w.classList.remove('visible'));
+            if (author) author.classList.remove('visible');
+            if (pen) {
+                pen.classList.add('active');
+            }
+
+            words.forEach((word, i) => {
+                setTimeout(() => {
+                    word.classList.add('visible');
+
+                    // Move pen cursor near the current word
+                    if (pen) {
+                        const wordRect = word.getBoundingClientRect();
+                        const parentRect = word.closest('.quote-handwriting').getBoundingClientRect();
+                        pen.style.left = (wordRect.left - parentRect.left + wordRect.width) + 'px';
+                        pen.style.top = (wordRect.top - parentRect.top + wordRect.height * 0.2) + 'px';
+                    }
+
+                    // After last word, hide pen and show author
+                    if (i === words.length - 1) {
+                        setTimeout(() => {
+                            if (pen) pen.classList.remove('active');
+                            if (author) author.classList.add('visible');
+                        }, 400);
+                    }
+                }, 200 + i * 180);
+            });
+        }
+
+        function showPage(index) {
+            if (isFlipping || index === currentPage || index < 0 || index >= pages.length) return;
+            isFlipping = true;
+
+            const oldPage = pages[currentPage];
+            const newPage = pages[index];
+            const goingForward = index > currentPage;
+
+            // Animate old page out
+            oldPage.classList.remove('active');
+            if (goingForward) {
+                oldPage.classList.add('flip-out');
+            } else {
+                oldPage.style.transition = 'transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1), opacity 0.6s ease';
+                oldPage.style.transform = 'rotateY(40deg)';
+                oldPage.style.opacity = '0';
+            }
+
+            // Prepare new page
+            if (goingForward) {
+                newPage.classList.add('flip-in-prev');
+            } else {
+                newPage.style.transform = 'rotateY(-40deg)';
+                newPage.style.opacity = '0';
+            }
+
+            setTimeout(() => {
+                // Bring in new page
+                newPage.classList.remove('flip-in-prev');
+                newPage.classList.add('active');
+                newPage.style.transform = '';
+                newPage.style.opacity = '';
+
+                // Update dots
+                dots.forEach((d, i) => {
+                    d.classList.toggle('active', i === index);
+                });
+
+                currentPage = index;
+
+                // Start handwriting animation for the new page
+                animateHandwriting(newPage);
+
+                // Cleanup old page
+                setTimeout(() => {
+                    oldPage.classList.remove('flip-out');
+                    oldPage.style.transform = '';
+                    oldPage.style.opacity = '';
+                    oldPage.style.transition = '';
+                    isFlipping = false;
+                }, 200);
+            }, goingForward ? 400 : 400);
+        }
+
+        // Swipe handler for page flip
+        let swStartX = 0;
+        let swIsDragging = false;
+
+        quoteBook.addEventListener('touchstart', (e) => {
+            swStartX = e.touches[0].clientX;
+            swIsDragging = true;
+        }, { passive: true });
+
+        quoteBook.addEventListener('touchend', (e) => {
+            if (!swIsDragging) return;
+            swIsDragging = false;
+            const endX = e.changedTouches[0].clientX;
+            const diff = endX - swStartX;
+
+            if (diff < -40) {
+                // Swipe left = next page
+                showPage(currentPage + 1);
+            } else if (diff > 40) {
+                // Swipe right = previous page
+                showPage(currentPage - 1);
+            }
         });
+
+        // Mouse swipe for desktop
+        let mouseStartX = 0;
+        let mouseIsDragging = false;
+
+        quoteBook.addEventListener('mousedown', (e) => {
+            mouseStartX = e.clientX;
+            mouseIsDragging = true;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (!mouseIsDragging) return;
+            mouseIsDragging = false;
+            const diff = e.clientX - mouseStartX;
+
+            if (diff < -40) {
+                showPage(currentPage + 1);
+            } else if (diff > 40) {
+                showPage(currentPage - 1);
+            }
+        });
+
+        // Dot click
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', () => {
+                showPage(i);
+            });
+        });
+
+        // Animate the first page initially when it becomes visible
+        const bookSection = quoteBook.closest('.show-on-scroll');
+        let firstAnimDone = false;
+
+        const bookObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !firstAnimDone) {
+                    firstAnimDone = true;
+                    setTimeout(() => {
+                        animateHandwriting(pages[0]);
+                    }, 600);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        if (bookSection) {
+            bookObserver.observe(bookSection);
+        } else {
+            // fallback: animate immediately
+            setTimeout(() => animateHandwriting(pages[0]), 1000);
+        }
     }
 
     const semuaTeksKetikan = document.querySelectorAll('.typing-text');
