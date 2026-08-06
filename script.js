@@ -749,7 +749,7 @@ function jalankanAnimasiScroll() {
         });
     }, {
         threshold: 0.1,
-        rootMargin: "0px 0px -35% 0px"
+        rootMargin: "0px 0px 0px 0px"
     });
 
     elemenScroll.forEach((el) => observer.observe(el));
@@ -758,7 +758,10 @@ function jalankanAnimasiScroll() {
 async function mulaiKetikanBerurutan(slideTarget) {
     const teksKetikan = slideTarget.querySelectorAll('.typing-text');
 
-    await new Promise(resolve => setTimeout(resolve, 3500));
+    const isFirstSlide = slideTarget === document.querySelectorAll('.show-on-scroll')[0];
+    const delayTime = isFirstSlide ? 3500 : 500;
+
+    await new Promise(resolve => setTimeout(resolve, delayTime));
 
     for (let i = 0; i < teksKetikan.length; i++) {
         const el = teksKetikan[i];
